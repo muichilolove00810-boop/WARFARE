@@ -38,7 +38,7 @@ class Launcher : Form
 	{
 		ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; foreach (string f in Directory.GetFiles(Root, "*.old")) try { File.Delete(f); } catch { }
 		string cfg = Path.Combine(Root, "update.json"), vf = Path.Combine(Root, "version.json"); if (!File.Exists(cfg)) return; src = Js.Deserialize<List<string>>(File.ReadAllText(cfg)); if (File.Exists(vf)) mine = Js.Deserialize<List_>(File.ReadAllText(vf)); if (Running()) return;
-		List_ best = null; byte[] raw = null; string from = null; foreach (string s in src) { if (stop) return; try { byte[] j = Get(s + "manifest.json", 6000, 32 << 20), g = Get(s + "manifest.sig", 6000, 4096); List_ l = Check(j, g); if (best == null || new Version(l.version) > new Version(best.version)) { best = l; raw = j; from = s; } } catch (Exception e) { Log(s + ": " + e.Message); } }
+		List_ best = null; byte[] raw = null; string from = null; foreach (string s in src) { if (stop) return; try { byte[] j = Get(s + "manifest.json", 6000, 32 << 20), g = Get(s + "manifest.sig", 6000, 4096); List_ l = Check(j, g); if (best == null || new Version(l.version) > new Version(best.version)) { best = l; raw = j; from = s; } else if (l.version == best.version && from.StartsWith("https://github.com/")) from = s; } catch (Exception e) { Log(s + ": " + e.Message); } }
 		if (best == null || (mine != null && new Version(best.version) <= new Version(mine.version))) return; Log("update " + (mine == null ? "none" : mine.version) + " -> " + best.version + " from " + from);
 		Dictionary<string, Item> old = new Dictionary<string, Item>(StringComparer.OrdinalIgnoreCase); if (mine != null && mine.files != null) foreach (Item i in mine.files) old[i.p] = i;
 		// what the installed files already contain
